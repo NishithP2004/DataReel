@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>DataReel — Cited Explainers from Real Public Data</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231A73E8'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap"
+    rel="stylesheet"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  >
+  <link rel="stylesheet" href="/theme.css">
+  <!-- Pinned immutable CDN versions; TODO(security): add build-time sha384 integrity digests when vendoring/releasing -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+    defer
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+    defer
+  ></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">DataReel</span>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" id="open-sources-btn" class="btn-outline" disabled>
+          Sources &amp; method
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 id="hero-heading" class="hero-title">Ask a money or data question. Get a cited explainer.</h1>
+      <p class="hero-subtitle">
+        Turn any question into a cited 9:16 reel, 16:9 explainer, and slide deck—narrated in Indian languages and all languages supported by Gemini TTS.
+      </p>
+      <p class="trust-banner">
+        <strong>The model never types a number.</strong> Every figure is computed in code from real data, verified outside the sandbox, and cited on screen.
+      </p>
+
+      <form id="question-form" class="question-card" novalidate>
+        <div class="field">
+          <label for="question-input" class="field-label">Your question</label>
+          <textarea
+            id="question-input"
+            name="question"
+            rows="3"
+            required
+            minlength="12"
+            maxlength="400"
+            enterkeyhint="send"
+            aria-describedby="question-help question-error"
+          >If I had started a ₹5,000 monthly SIP in a Nifty 50 index fund in January 2016, did it beat inflation by December 2025?</textarea>
+          <span id="question-help" class="field-help">
+            Pulls official Indian portals first, augmented with Google BigQuery, Kaggle, and Hugging Face datasets.
+          </span>
+          <span id="question-error" class="field-error" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="persona-grid">
+          <div class="field field-compact">
+            <label for="language-select" class="field-label">Indian languages</label>
+            <select id="language-select" name="language" class="select-input">
+              <option value="en-IN">English (India)</option>
+            </select>
+            <span class="field-help">Includes all languages supported by Gemini TTS.</span>
+          </div>
+
+          <div class="field field-compact">
+            <label for="voice-select" class="field-label">Voice</label>
+            <select id="voice-select" name="voice" class="select-input">
+              <option value="Kore">Kore — Firm</option>
+            </select>
+          </div>
+
+          <div class="field field-compact">
+            <label for="audience-select" class="field-label">Audience</label>
+            <select id="audience-select" name="audience" class="select-input">
+              <option value="general public" selected>General public</option>
+              <option value="young professionals">Young professionals</option>
+              <option value="students">Students</option>
+              <option value="retail investors">Retail investors</option>
+              <option value="policy & business leaders">Policy &amp; business leaders</option>
+            </select>
+            <label for="audience-custom" class="visually-hidden">Custom audience</label>
+            <input
+              type="text"
+              id="audience-custom"
+              name="audience_custom"
+              class="text-input"
+              maxlength="80"
+              placeholder="Or type a custom audience…"
+            >
+          </div>
+
+          <div class="field field-compact">
+            <label for="tone-select" class="field-label">Tone</label>
+            <select id="tone-select" name="tone" class="select-input">
+              <option value="warm, clear explainer" selected>Warm, clear explainer</option>
+              <option value="crisp data journalism">Crisp data journalism</option>
+              <option value="conversational and friendly">Conversational &amp; friendly</option>
+              <option value="executive briefing">Executive briefing</option>
+              <option value="energetic and punchy">Energetic &amp; punchy</option>
+            </select>
+            <label for="tone-custom" class="visually-hidden">Custom tone</label>
+            <input
+              type="text"
+              id="tone-custom"
+              name="tone_custom"
+              class="text-input"
+              maxlength="80"
+              placeholder="Or type a custom tone…"
+            >
+          </div>
+        </div>
+
+        <div class="form-row form-row-end">
+          <div class="form-actions">
+            <button type="submit" id="run-btn" class="btn-primary">
+              Generate DataReel
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="intro-grid" aria-label="How DataReel works and data sources">
+      <div class="info-card">
+        <h2 class="info-title">How it works</h2>
+        <ol class="how-steps">
+          <li><strong>Plan &amp; Discover</strong> — decomposes your question and ranks authoritative datasets.</li>
+          <li><strong>Ingest &amp; Analyse</strong> — loads data into BigQuery and an isolated Python sandbox.</li>
+          <li><strong>Validate</strong> — independently checks computations and strips raw numbers before scripting.</li>
+          <li><strong>Storyboard, Produce &amp; Render</strong> — adapts to your audience, tone, and voice across Indian languages and all languages supported by Gemini TTS.</li>
+        </ol>
+      </div>
+      <div class="info-card">
+        <h2 class="info-title">Data sources &amp; provenance</h2>
+        <p class="info-copy">
+          Official Indian portals come first (AMFI, MoSPI, RBI, SEBI, and open government data), augmented with
+          <strong>BigQuery</strong> public datasets, <strong>Kaggle</strong>, and <strong>Hugging Face</strong> for discovery.
+          Every dataset's publisher, URL, and licence is recorded and shown in the run.
+        </p>
+        <div class="source-strip">
+          <span class="strip-badge badge-blue">AMFI &amp; MoSPI</span>
+          <span class="strip-badge badge-red">Official Open Data</span>
+          <span class="strip-badge badge-yellow">BigQuery Public Data</span>
+          <span class="strip-badge badge-green">Kaggle &amp; Hugging Face</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stages-section" aria-labelledby="stages-heading">
+      <div class="section-header">
+        <h2 id="stages-heading" class="section-title">Pipeline progress</h2>
+        <span id="run-status-text" class="status-text" role="status" aria-live="polite">Ready</span>
+      </div>
+      <progress id="stage-progress" class="stage-progress" value="0" max="1" aria-label="Pipeline completion"></progress>
+
+      <ol id="stage-tracker" class="stage-tracker" aria-label="Workflow stages">
+        <li class="stage-pill" data-stage="plan" data-group="blue"><span class="pill-index">1</span>Plan</li>
+        <li class="stage-pill" data-stage="discover" data-group="blue"><span class="pill-index">2</span>Discover</li>
+        <li class="stage-pill" data-stage="ingest" data-group="red"><span class="pill-index">3</span>Ingest</li>
+        <li class="stage-pill" data-stage="analyse" data-group="red"><span class="pill-index">4</span>Analyse</li>
+        <li class="stage-pill" data-stage="validate" data-group="yellow"><span class="pill-index">5</span>Validate</li>
+        <li class="stage-pill" data-stage="storyboard" data-group="yellow"><span class="pill-index">6</span>Storyboard</li>
+        <li class="stage-pill" data-stage="produce" data-group="green"><span class="pill-index">7</span>Produce</li>
+        <li class="stage-pill" data-stage="render" data-group="green"><span class="pill-index">8</span>Render</li>
+      </ol>
+
+      <div id="live-sources" class="source-chips" aria-label="Discovered data sources"></div>
+    </section>
+
+    <section id="results-section" class="results-section" hidden aria-labelledby="results-heading">
+      <div class="section-header">
+        <h2 id="results-heading" class="section-title">Generated outputs</h2>
+        <div class="renarrate-bar">
+          <label for="renarrate-language" class="field-label-sm">Indian languages</label>
+          <select id="renarrate-language" class="select-input select-sm">
+            <option value="en-IN">English (India)</option>
+          </select>
+          <button type="button" id="renarrate-btn" class="btn-outline">Re-narrate</button>
+        </div>
+      </div>
+
+      <div class="tabs-shell">
+        <div class="tablist" role="tablist" aria-label="Output formats">
+          <button type="button" role="tab" id="tab-reel" aria-selected="true">9:16 Reel</button>
+          <button type="button" role="tab" id="tab-explainer" aria-selected="false">16:9 Explainer</button>
+          <button type="button" role="tab" id="tab-slides" aria-selected="false">Slide Deck</button>
+        </div>
+
+        <div class="tabpanels">
+          <div role="tabpanel" id="panel-reel" aria-labelledby="tab-reel" tabindex="0">
+            <div class="panel-body media-center">
+              <video id="reel-video" class="video-reel" controls playsinline preload="metadata"></video>
+              <a id="reel-download" class="download-link" download="reel_9x16.mp4">Download 9:16 Reel (MP4)</a>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-explainer" aria-labelledby="tab-explainer" hidden>
+            <div class="panel-body media-center">
+              <video id="explainer-video" class="video-explainer" controls playsinline preload="metadata"></video>
+              <a id="explainer-download" class="download-link" download="explainer_16x9.mp4">Download 16:9 Explainer (MP4)</a>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-slides" aria-labelledby="tab-slides" hidden>
+            <div class="panel-body slides-panel">
+              <p>Download the cited presentation generated from the verified facts and charts.</p>
+              <div class="slides-actions">
+                <a id="slides-pdf-link" class="btn-primary" target="_blank" rel="noopener noreferrer">Open Slides (PDF)</a>
+                <a id="slides-pdf-download" class="btn-outline" download="slides.pdf">Download PDF</a>
+                <a id="slides-pptx-link" class="btn-outline" download="slides.pptx">Download PowerPoint (PPTX)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="facts-preview" aria-labelledby="facts-heading">
+        <div class="section-header">
+          <h3 id="facts-heading" class="section-subtitle">Verified facts (computed in sandbox)</h3>
+          <button type="button" id="open-sources-inline-btn" class="btn-text">Inspect sources &amp; method</button>
+        </div>
+        <div id="facts-grid" class="facts-grid"></div>
+      </section>
+    </section>
+
+    <section class="transcript-section" aria-labelledby="transcript-heading">
+      <div class="section-header">
+        <h2 id="transcript-heading" class="section-title">Live run transcript</h2>
+      </div>
+      <div id="live-transcript" class="live-transcript"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="disclaimer">
+        Educational explainer using public data. Not investment advice. Past returns do not guarantee future returns.
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="sources-drawer" class="sources-drawer" closedby="any" aria-labelledby="sources-drawer-title">
+    <div class="drawer-header">
+      <h1 id="sources-drawer-title" class="drawer-title">Sources &amp; method</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Close sources drawer" autofocus>&times;</button>
+      </form>
+    </div>
+    <div class="drawer-content">
+      <section aria-labelledby="drawer-facts-heading">
+        <h2 id="drawer-facts-heading" class="drawer-subtitle">Verified figures</h2>
+        <div id="drawer-facts-list" class="drawer-list"></div>
+      </section>
+      <section aria-labelledby="drawer-sources-heading">
+        <h2 id="drawer-sources-heading" class="drawer-subtitle">Data sources &amp; licences</h2>
+        <div id="drawer-sources-list" class="drawer-list"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+kaggle.json
+*credentials*.json
+*service-account*.json
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+out/
+dist/
+.DS_Store
+*.parquet

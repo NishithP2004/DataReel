@@ -1,0 +1,9 @@
+[project]
+name = "datareel"
+version = "0.2.0"
+description = "Cited data reels, explainers, and slide decks from public Indian datasets."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

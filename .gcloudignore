@@ -1,0 +1,16 @@
+.git/
+.gitignore
+.env
+.env.*
+.venv/
+node_modules/
+render/node_modules/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+out/
+*.parquet
+*.key
+kaggle.json
+*credentials*.json

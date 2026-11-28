@@ -1,0 +1,25 @@
+{
+  "name": "datareel-render",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render:reel": "remotion render remotion/index.ts Reel",
+    "render:explainer": "remotion render remotion/index.ts Explainer"
+  },
+  "dependencies": {
+    "@marp-team/marp-cli": "^4.0.4",
+    "@remotion/cli": "^4.0.220",
+    "@remotion/layout-utils": "^4.0.220",
+    "@remotion/media-utils": "^4.0.220",
+    "d3": "^7.9.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.220"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/react": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}
